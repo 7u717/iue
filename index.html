@@ -4712,9 +4712,8 @@ a[</span><span class="maple-var">50</span><span class="maple-fixed">];</span></p
   //   comp: merged into localStorage 'iue.comp1511.weekChecks.v1' (week -> whole stage object)
   // To update: edit values below, bump APP_VERSION, push.
   var IUE_BAKED_PROGRESS = {
-    updatedAt: '2026-11-13',
+    updatedAt: '2026-11-15',
     gt: {
-      p1131_labs: { count:2, done:false },          // PHYS1131 labs completed: 2/6
       p1131_t1: { score:2, attempt:1, done:true },   // PHYS1131 Test 1 passed 5.42/10 (pass 5); app uses 0-4 scale, 2 = pass (Moodle, 30 Oct)
       p1160_report: { done:true, s:'84', m:'100' },  // PHYS1160 Short Report 84/100 = 21/25 (Moodle, 30 Oct)
       p1160_q1: { missed:true },                     // PHYS1160 Quiz 1 missed (0)
@@ -4754,6 +4753,13 @@ a[</span><span class="maple-var">50</span><span class="maple-fixed">];</span></p
     }
     merge('gt_v2', IUE_BAKED_PROGRESS.gt);
     merge('iue.comp1511.weekChecks.v1', IUE_BAKED_PROGRESS.comp);
+    // One-time: PHYS1131 labs set to 6/6 (15 Nov); afterwards labs are manual only (no baked value).
+    if (localStorage.getItem('iue.fix.p1131labs.2026-11-15') !== 'done') {
+      var g = {};
+      try { g = JSON.parse(localStorage.getItem('gt_v2') || '{}') || {}; } catch (e) { g = {}; }
+      g.p1131_labs = { count:6, done:true };
+      try { localStorage.setItem('gt_v2', JSON.stringify(g)); localStorage.setItem('iue.fix.p1131labs.2026-11-15', 'done'); } catch (e) {}
+    }
   }
   applyBakedProgress();
   // ===============================================================================
@@ -4773,7 +4779,7 @@ a[</span><span class="maple-var">50</span><span class="maple-fixed">];</span></p
       if (ok && input) input.value = '';
     });
   }
-  var APP_VERSION = '2026-11-13-quiz7';
+  var APP_VERSION = '2026-11-15-labs6';
   var MOODLE_URL = 'https://moodle.telt.unsw.edu.au/course';
   var COURSE_FAMILY_COLOR = {
     math: 'var(--math-color)',
@@ -7335,7 +7341,7 @@ a[</span><span class="maple-var">50</span><span class="maple-fixed">];</span></p
     var fillEl = document.getElementById('gt-fill-' + course);
     var needEl = document.querySelector('#gt-need-' + course + ' .gt-need-text');
     if (totalEl) totalEl.textContent = calc.total.toFixed(1) + '%';
-    if (pendingEl) pendingEl.textContent = calc.doneW > 0 ? calc.remaining + '% 待完成' : '点击考核项目标记完成';
+    if (pendingEl) pendingEl.textContent = calc.doneW > 0 ? (Math.round(calc.remaining * 10) / 10) + '% 待完成' : '点击考核项目标记完成';
     if (fillEl) fillEl.style.width = Math.min(calc.total, 100) + '%';
     if (needEl) { if (window.fx3BatUpdate) fx3BatUpdate(course, calc.total, calc.doneW); else needEl.textContent = gtNeedText(course, calc.total, calc.doneW); }
   }
@@ -7748,7 +7754,7 @@ a[</span><span class="maple-var">50</span><span class="maple-fixed">];</span></p
       +'<div class="v2-gt-head">'
       +'<div class="v2-kicker">当前总分</div>'
       +'<div id="gt-total-'+course+'" class="v2-gt-total">'+total.toFixed(1)+'%</div>'
-      +'<div id="gt-pending-'+course+'" class="v2-gt-pending">'+(doneW>0 ? (100-doneW)+'% 待完成' : '点击考核项目标记完成')+'</div>'
+      +'<div id="gt-pending-'+course+'" class="v2-gt-pending">'+(doneW>0 ? (Math.round((100-doneW) * 10) / 10)+'% 待完成' : '点击考核项目标记完成')+'</div>'
       +'</div>'
       +'<div style="height:2px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden;">'
       +'<div id="gt-fill-'+course+'" style="height:100%;border-radius:999px;'+courseFillCss(course, cfg.color)+'width:'+Math.min(total,100)+'%;transition:width .4s;"></div>'
