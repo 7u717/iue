@@ -4712,9 +4712,10 @@ a[</span><span class="maple-var">50</span><span class="maple-fixed">];</span></p
   //   comp: merged into localStorage 'iue.comp1511.weekChecks.v1' (week -> whole stage object)
   // To update: edit values below, bump APP_VERSION, push.
   var IUE_BAKED_PROGRESS = {
-    updatedAt: '2026-11-15',
+    updatedAt: '2026-11-21',
     gt: {
       p1131_t1: { score:2, attempt:1, done:true },   // PHYS1131 Test 1 passed 5.42/10 (pass 5); app uses 0-4 scale, 2 = pass (Moodle, 30 Oct)
+      p1131_t2: { score:1, attempt:1, done:false },  // PHYS1131 Test 2 2.50/10 = 1/4, below 50% hurdle (Moodle, 20 Nov); attempts 2–3 available, dates unknown
       p1160_report: { done:true, s:'84', m:'100' },  // PHYS1160 Short Report 84/100 = 21/25 (Moodle, 30 Oct)
       p1160_q1: { missed:true },                     // PHYS1160 Quiz 1 missed (0)
       p1160_q2: { s:'9.9', m:'10' },                 // PHYS1160 Quiz 2 9.9/10
@@ -4723,11 +4724,13 @@ a[</span><span class="maple-var">50</span><span class="maple-fixed">];</span></p
       p1160_q5: { s:'10', m:'10' },                  // PHYS1160 Quiz 5 10/10 (Moodle Finished, submitted 30 Oct 2026 16:52)
       p1160_q6: { s:'10', m:'10' },                  // PHYS1160 Quiz 6 10/10
       p1160_q7: { s:'10', m:'10' },                  // PHYS1160 Quiz 7 10/10 (submitted 13 Nov 2026 20:49 AEDT)
-      p1160_apod_plan: { done:true },                // PHYS1160 APOD Plan submitted, no score yet (confirmed 16 Oct)
-      p1160_apod_final: { done:true },               // PHYS1160 APOD Final submitted on Turnitin 13 Nov 19:06, no score yet
-      p1160_exp_prelim: { done:true },               // PHYS1160 Experiment Preliminary Results submitted 30 Oct 2026 17:41 AEDT (Turnitin Paper ID 3075002113), no score yet
+      p1160_q8: { s:'8.67', m:'10' },                // PHYS1160 Quiz 8 8.67/10 (Moodle, submitted 20 Nov 2026 18:17 AEDT)
+      p1160_apod_plan: { done:true, s:'5', m:'5' },  // PHYS1160 APOD Plan 5/5 (Moodle, 20 Nov)
+      p1160_apod_final: { done:true },               // PHYS1160 APOD Final submitted on Turnitin 13 Nov 19:06, no score yet (35% pending)
+      p1160_exp_prelim: { done:true, s:'5', m:'5' }, // PHYS1160 Experiment Preliminary Results 5/5 (Moodle, 20 Nov)
+      p1160_exp_video: { done:true },                // PHYS1160 Final Video submitted 20 Nov 2026 17:43 AEDT, grade pending (20%)
       c1511_a1: { done:true, s:'92.5', m:'100' },    // COMP1511 Assignment 1 CS Submarine 92.5/100
-      p1131_prelab_w4: { done:true },                // PHYS1131 Week 4 Pre-lab done (Moodle, 29 Oct)
+      p1131_prelab_w4: { done:true },                // PHYS1131 Week 4 Pre-lab done (Moodle, 29 Oct); Moodle 20 Nov: Week 4 lab not counted (pre-lab missing/did not count)
       p1131_prelab_w5: { done:true },                // PHYS1131 Week 5 Pre-lab done, 6.25/10 pass (Moodle, 29 Oct)
       p1131_prelab_w8: { done:true, s:'10', m:'10' } // PHYS1131 Week 8 Pre-lab 10/10, due Wed 11 Nov 2026 23:59
     },
@@ -4760,6 +4763,13 @@ a[</span><span class="maple-var">50</span><span class="maple-fixed">];</span></p
       g.p1131_labs = { count:6, done:true };
       try { localStorage.setItem('gt_v2', JSON.stringify(g)); localStorage.setItem('iue.fix.p1131labs.2026-11-15', 'done'); } catch (e) {}
     }
+    // One-time: Moodle 20 Nov showed Labs 5/6 counted (Week 4 pre-lab did not count); hurdle still passes (≥5/6). Manual afterwards.
+    if (localStorage.getItem('iue.fix.p1131labs.2026-11-21') !== 'done') {
+      var gLabs = {};
+      try { gLabs = JSON.parse(localStorage.getItem('gt_v2') || '{}') || {}; } catch (e) { gLabs = {}; }
+      gLabs.p1131_labs = { count:5, done:true };
+      try { localStorage.setItem('gt_v2', JSON.stringify(gLabs)); localStorage.setItem('iue.fix.p1131labs.2026-11-21', 'done'); } catch (e) {}
+    }
   }
   applyBakedProgress();
   // ===============================================================================
@@ -4779,7 +4789,7 @@ a[</span><span class="maple-var">50</span><span class="maple-fixed">];</span></p
       if (ok && input) input.value = '';
     });
   }
-  var APP_VERSION = '2026-11-15-labs6';
+  var APP_VERSION = '2026-11-21-grades';
   var MOODLE_URL = 'https://moodle.telt.unsw.edu.au/course';
   var COURSE_FAMILY_COLOR = {
     math: 'var(--math-color)',
